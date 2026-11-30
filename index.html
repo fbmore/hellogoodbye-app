@@ -38,16 +38,11 @@
   .lead { font-size:19px; color:var(--muted); max-width:560px; margin:0 auto; }
 
   .cta-row { text-align:center; margin:28px 0 4px; }
-  .cta {
-    display:inline-block; background:var(--accent); color:#fff;
-    font-size:17px; font-weight:500; font-family:inherit;
-    padding:15px 32px; border-radius:999px; border:0;
-    transition-property:transform, background-color; transition-duration:150ms; transition-timing-function:ease-out;
-  }
-  a.cta:hover { text-decoration:none; background:#b8005f; }
-  a.cta:active { transform:scale(.96); }
-  .cta.soon { cursor:default; }
-  @media (max-width:480px){ .cta { display:block; padding:15px 12px; font-size:15px; text-wrap:balance; } }
+  .badges { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px 16px; }
+  .badges a { display:block; border-radius:9px; transition-property:transform; transition-duration:150ms; transition-timing-function:ease-out; }
+  .badges a:active { transform:scale(.96); }
+  .badges img { display:block; height:54px; width:auto; }
+  @media (max-width:480px){ .badges img { height:48px; } }
   .cta-note { font-size:13px; color:var(--muted); margin:12px 0 0; }
 
   /* Onboarding pager — mirrors the app's onboarding */
@@ -123,7 +118,7 @@
   footer a { color:var(--muted); display:inline-block; padding:10px 0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .slide, .dot::after, .cta { transition:none; }
+    .slide, .dot::after, .badges a { transition:none; }
     .active .title, .active .body { animation:none; opacity:1; }
   }
 </style>
@@ -190,8 +185,11 @@
   </header>
 
   <div class="cta-row">
-    <a class="cta" href="https://apps.apple.com/app/id733645375">Download on the App Store</a>
-    <p class="cta-note">Free to download · iPhone, iPad and Mac</p>
+    <div class="badges">
+      <a href="https://apps.apple.com/app/id733645375"><img src="badges/app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
+      <a href="https://apps.apple.com/app/id733645375?platform=mac"><img src="badges/mac-app-store.svg" alt="Download on the Mac App Store" width="156" height="40"></a>
+    </div>
+    <p class="cta-note">Free to download · iPhone, iPad and Mac · Plus and <a href="#price-title">Teams</a> plans</p>
   </div>
 
   <section class="watch" aria-labelledby="watch-title">
@@ -316,16 +314,16 @@
   </section>
 
   <section class="features">
-    <div class="card"><h3><span class="tag" style="background:var(--hello)"></span>Templates that bend</h3><p>Up to five versions of every part, or as many as you like with Plus. Leave a part blank to skip it. Your choices are remembered for next time.</p></div>
+    <div class="card"><h3><span class="tag" style="background:var(--hello)"></span>Templates that bend</h3><p>Up to five versions of every part, or as many as you like with Plus. Save the combinations you use most as presets, with your logo and the files you always send.</p></div>
     <div class="card"><h3><span class="tag" style="background:var(--goodbye)"></span>Email, text or WhatsApp</h3><p>Hands the finished message to Mail, Messages or WhatsApp — you always see it and tap Send yourself.</p></div>
-    <div class="card"><h3><span class="tag" style="background:var(--ink)"></span>Files you always send</h3><p>Keep a CV, a menu or a map as a canned attachment and include it with a tap. Saved recipient lists, too.</p></div>
+    <div class="card"><h3><span class="tag" style="background:var(--ink)"></span>Share with your team</h3><p>With Teams, the people you invite write from your presets and get every update. Each seat includes Plus, and only you pay.</p></div>
     <div class="card"><h3><span class="tag" style="background:var(--hello)"></span>History and people</h3><p>Everything you send is kept in History, searchable, until you delete it. People builds your address book from who you write to, or import from Contacts.</p></div>
-    <div class="card"><h3><span class="tag" style="background:var(--goodbye)"></span>Follow up, on every device</h3><p>People and History sync through your private iCloud, so they match on iPhone, iPad and Mac. With Plus, flag a sent message to follow up.</p></div>
-    <div class="card"><h3><span class="tag" style="background:var(--muted)"></span>Private by design</h3><p>No account, no ads, no analytics, no tracking. Your messages, people and history stay on your devices and in your own private iCloud.</p></div>
+    <div class="card"><h3><span class="tag" style="background:var(--goodbye)"></span>Follow up, on every device</h3><p>Templates, People and History sync through your private iCloud, so they match on iPhone, iPad and Mac. With Plus, flag a sent message to follow up.</p></div>
+    <div class="card"><h3><span class="tag" style="background:var(--muted)"></span>Private by design</h3><p>No account, no ads, no analytics, no tracking. Your messages, people and history stay on your devices and in your own private iCloud. Only pictures and files you choose to send are put online.</p></div>
   </section>
 
   <section class="price" aria-labelledby="price-title">
-    <h2 class="section-title" id="price-title">Free&nbsp;to&nbsp;use. Plus&nbsp;if&nbsp;you&nbsp;want&nbsp;more.</h2>
+    <h2 class="section-title" id="price-title">Free&nbsp;to&nbsp;use. Plus or&nbsp;Teams for&nbsp;more.</h2>
     <div class="plans">
       <div class="plan">
         <h3>Free</h3>
