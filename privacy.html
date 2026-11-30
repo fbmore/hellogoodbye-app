@@ -121,7 +121,7 @@
     <li>Each picture is saved to the <strong>public</strong> database of HelloGoodbye’s iCloud container (Apple’s CloudKit, <code>iCloud.com.fbmore.HelloGoodbye</code>), under a name made from a fingerprint of the picture, and the email links to it at <code>https://img.hellogoodbyeapp.com/&lt;name&gt;</code>. That address is served by Cloudflare, which caches the picture.</li>
     <li>Anyone with the link can see the picture, as with any picture in an email. The link is not listed or searchable anywhere, and it carries nothing about you, the email or its recipients.</li>
     <li>The email’s text, subject and recipients are never uploaded. Nothing is uploaded for emails without pictures (unless their attachments are too big, below), for Text messages, or for emails sent from the Mac, where Mail sends the pictures inside the email.</li>
-    <li>A picture’s link never changes what it shows, so editing a template later can’t change an email you already sent. Pictures are kept at least 90 days after the last email that used them and may then be deleted, after which older emails show an empty space.</li>
+    <li>A picture’s link never changes what it shows, so editing a template later can’t change an email you already sent. Pictures are kept at least 90 days after the last email that used them and may then be deleted; Cloudflare can keep serving a cached copy for a while after that, then older emails show an empty space.</li>
     <li>We don’t log who views the pictures and don’t use them to tell whether an email was opened. Cloudflare and Apple process the requests under their own policies (<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://www.apple.com/legal/privacy/">Apple</a>).</li>
   </ul>
   <p>Starting with HelloGoodbye 2.2, with Plus, the same happens in two more cases:</p>
@@ -130,7 +130,7 @@
     <li><strong>WhatsApp messages</strong> (iPhone, iPad and Mac): WhatsApp can’t show pictures inside a message, so the message’s pictures and shared photos become links on their own line.</li>
   </ul>
   <p>These files are stored, kept and served exactly like the pictures above.</p>
-  <p>This needs you to be signed in to iCloud. Your Apple Account is used only so that pictures and files you upload can be managed (and deleted) by you; we can’t see who you are.</p>
+  <p>This needs you to be signed in to iCloud. Apple requires an iCloud account to save them, so each upload is stored under your account’s anonymous iCloud identifier; we can’t see who you are.</p>
 
   <h2 id="purchases">Purchases (RevenueCat)</h2>
   <p>HelloGoodbye Plus and Teams are bought through Apple’s App Store. Apple handles payment; we never see your payment details. To tell the app whether Plus is active, purchases are processed by <a href="https://www.revenuecat.com/privacy">RevenueCat</a>, which receives:</p>
@@ -138,7 +138,7 @@
     <li>an anonymous app user ID, generated at random by RevenueCat’s software on your device, and</li>
     <li>your App Store purchase receipt and transaction data (which product, when, and whether it is active, in trial or expired).</li>
   </ul>
-  <p>No name, email address, contacts, address book, history or message content is sent to RevenueCat. This purchase information is not linked to your identity and is not used for tracking or advertising. RevenueCat is the only third-party service HelloGoodbye uses.</p>
+  <p>No name, email address, contacts, address book, history or message content is sent to RevenueCat. This purchase information is not linked to your identity and is not used for tracking or advertising. Apart from Apple, the only other services involved are RevenueCat, for purchases, and Cloudflare, which serves the pictures and files described in <a href="#pictures">Pictures and files online</a>.</p>
 
   <h2>Network use</h2>
   <p>HelloGoodbye has no server of its own except the picture address described above. The app makes only these requests itself:</p>
