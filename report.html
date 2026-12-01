@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HelloGoodbye — Report a picture or file</title>
+<meta name="description" content="Report a picture or file put online by HelloGoodbye at img.hellogoodbyeapp.com.">
+<link rel="icon" href="icon.png">
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#111418; --muted:#6e6e73; --canvas:#ffffff; --surface:#f4f6f8; --accent:#d1006f; --hello:#e5007f;
+    --shadow: none; }
+  * { box-sizing:border-box; }
+  html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+  body { margin:0; background:var(--canvas); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height:1.55; }
+  .wrap { max-width:680px; margin:0 auto; padding:40px 16px 96px; }
+  @media (min-width:640px) { .wrap { padding:48px 24px 96px; } }
+  nav { font-size:14px; }
+  nav a { color:var(--muted); text-decoration:none; display:inline-block; padding:10px 0; }
+  nav a:hover { text-decoration:underline; }
+  a { color:var(--accent); }
+  a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+  .kicker { font-size:13px; font-weight:600; color:var(--accent); margin:24px 0 0; }
+  h1 { font-size:36px; font-weight:700; letter-spacing:-.02em; margin:6px 0 4px; line-height:1.15; text-wrap:balance; }
+  h2 { font-size:22px; font-weight:700; letter-spacing:-.01em; margin:40px 0 8px; text-wrap:balance; }
+  h3 { font-size:18px; font-weight:600; margin:24px 0 4px; }
+  p, li { font-size:17px; color:#2c2f33; text-wrap:pretty; }
+  li { margin:4px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+  .lead { font-size:19px; }
+  hr { border:none; border-top:1px solid rgba(17,20,24,.1); margin:40px 0; }
+  .pill { display:inline-block; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; vertical-align:2px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; margin:12px 0; }
+  th, td { text-align:left; vertical-align:top; text-wrap:pretty; padding:10px 8px; border-bottom:1px solid rgba(17,20,24,.1); }
+  th { font-weight:600; color:var(--muted); font-size:13px; }
+  .table-wrap { overflow-x:auto; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:14px; background:rgba(17,20,24,.05); padding:1px 5px; border-radius:5px; }
+  .card { background:var(--surface); border-radius:22px; padding:24px; box-shadow:var(--shadow); margin:24px 0; }
+  .card p { margin:6px 0; }
+  footer { margin-top:56px; font-size:13px; color:var(--muted); }
+  footer a { color:var(--muted); display:inline-block; padding:10px 0; }
+  details { border-bottom:1px solid rgba(17,20,24,.1); padding:4px 0; }
+  summary { cursor:pointer; font-size:17px; padding:10px 0 10px 18px; list-style:none; position:relative; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"+"; position:absolute; left:0; top:10px; color:var(--muted); transition:transform 150ms ease-out; }
+  details[open] > summary::before { transform:rotate(45deg); }
+  details > p, details > ol, details > ul { padding-left:18px; }
+  details p, details ol, details ul { margin-top:0; }
+  h1, h2, h3 { text-wrap:balance; }
+  h1 { line-height:1.1; } h2 { line-height:1.25; } h3 { line-height:1.3; }
+  /* Phones: the three-column table becomes one block per row, labelled. */
+  @media (max-width:560px) {
+    table.stack tr:first-child { display:none; }
+    table.stack tr { display:block; padding:12px 0; border-bottom:1px solid rgba(17,20,24,.1); }
+    table.stack td { display:block; border:0; padding:2px 0; }
+    table.stack td:first-child { color:var(--ink); font-weight:600; padding-bottom:6px; }
+    table.stack td:nth-child(2)::before { content:"Why: "; color:var(--muted); }
+    table.stack td:nth-child(3)::before { content:"How long: "; color:var(--muted); }
+  }
+  /* Report form */
+  form { display:grid; gap:20px; margin:28px 0 0; }
+  label { display:grid; gap:6px; font-size:15px; font-weight:600; }
+  label .muted { font-weight:400; }
+  input, select, textarea { font:inherit; font-size:17px; color:var(--ink); background:var(--surface); border:0; border-radius:12px;
+    padding:11px 14px; min-height:44px; width:100%; box-shadow:inset 0 0 0 1px rgba(17,20,24,.08);
+    transition-property:box-shadow; transition-duration:150ms; transition-timing-function:ease-out; }
+  textarea { min-height:120px; resize:vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--accent); }
+  button { font:inherit; font-size:17px; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:999px;
+    min-height:44px; padding:0 24px; justify-self:start; cursor:pointer;
+    transition-property:scale, opacity; transition-duration:150ms; transition-timing-function:ease-out; }
+  button:active { scale:0.96; }
+  button:disabled { opacity:.5; cursor:default; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  #result { min-height:1.5em; margin:0; }
+  #result.ok { color:#1d7a3a; }
+  #result.err { color:#b3261e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="index.html">← HelloGoodbye</a></nav>
+
+  <p class="kicker">HelloGoodbye</p>
+  <h1>Report a picture or file</h1>
+  <p class="lead">Pictures and files in messages sent with HelloGoodbye are served from <code>img.hellogoodbyeapp.com</code>. If one of them is illegal, infringes your rights, or is abusive, tell us here. We review every report and take down what breaks the law or our <a href="terms.html#use">terms</a>.</p>
+
+  <form id="report" novalidate>
+    <label>Link to the picture or file
+      <input id="url" name="url" type="url" inputmode="url" autocomplete="off" required placeholder="https://img.hellogoodbyeapp.com/…">
+    </label>
+    <label>Reason
+      <select id="reason" name="reason" required>
+        <option value="">Choose…</option>
+        <option>Copyright or trademark</option>
+        <option>Private or personal information</option>
+        <option>Harassment, threats or hate</option>
+        <option>Sexual content or child safety</option>
+        <option>Scam, phishing or malware</option>
+        <option>Other illegal content</option>
+        <option>Something else</option>
+      </select>
+    </label>
+    <label><span>What’s wrong <span class="muted">(optional)</span></span>
+      <textarea id="details" name="details" maxlength="2000"></textarea>
+    </label>
+    <label><span>Your email, if you’d like a reply <span class="muted">(optional)</span></span>
+      <input id="contact" name="contact" type="email" autocomplete="email" maxlength="200">
+    </label>
+    <button type="submit" id="send">Send Report</button>
+    <p id="result" role="status" aria-live="polite"></p>
+  </form>
+
+  <p class="muted">A report keeps the link, the reason and what you write (and your email, if you give one) for up to a year, only to handle it. Your IP address is used for a minute to stop floods of reports and is not stored. For child sexual abuse material, also report it to <a href="https://report.cybertip.org/">NCMEC</a>. You can also write to <a href="mailto:fbmore+hellogoodbye@gmail.com?subject=HelloGoodbye%20report">fbmore+hellogoodbye@gmail.com</a>.</p>
+
+  <footer>
+    <p>© 2026 FRANCESCO BERTOCCI, LLC · <a href="index.html">Home</a> · <a href="support.html">Support</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+  </footer>
+</div>
+<script>
+  const form = document.getElementById("report");
+  const result = document.getElementById("result");
+  const send = document.getElementById("send");
+  const given = new URLSearchParams(location.search).get("url");
+  if (given) document.getElementById("url").value = given;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    result.className = "";
+    if (!/[0-9a-f]{64}/.test(data.url)) { result.className = "err"; result.textContent = "Paste the full link to the picture or file (it starts with https://img.hellogoodbyeapp.com/)."; return; }
+    if (!data.reason) { result.className = "err"; result.textContent = "Choose a reason."; return; }
+    send.disabled = true;
+    result.textContent = "Sending…";
+    try {
+      const res = await fetch("https://img.hellogoodbyeapp.com/report", {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "The report couldn’t be sent. Try again, or write to us.");
+      form.reset();
+      result.className = "ok";
+      result.textContent = "Thank you. We’ve received your report and will look at it.";
+    } catch (err) {
+      result.className = "err";
+      result.textContent = err.message === "Failed to fetch" ? "The report couldn’t be sent. Check your connection and try again." : err.message;
+    } finally {
+      send.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
