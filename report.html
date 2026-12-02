@@ -61,7 +61,7 @@
   form { display:grid; gap:20px; margin:28px 0 0; }
   label { display:grid; gap:6px; font-size:15px; font-weight:600; }
   label .muted { font-weight:400; }
-  input, select, textarea { font:inherit; font-size:17px; color:var(--ink); background:var(--surface); border:0; border-radius:12px;
+  input, select, textarea { font:inherit; font-size:17px; font-weight:400; color:var(--ink); background:var(--surface); border:0; border-radius:12px;
     padding:11px 14px; min-height:44px; width:100%; box-shadow:inset 0 0 0 1px rgba(17,20,24,.08);
     transition-property:box-shadow; transition-duration:150ms; transition-timing-function:ease-out; }
   textarea { min-height:120px; resize:vertical; }
@@ -72,6 +72,10 @@
   button:active { scale:0.96; }
   button:disabled { opacity:.5; cursor:default; }
   button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  [aria-invalid="true"], [aria-invalid="true"]:focus-visible { box-shadow:inset 0 0 0 2px #b3261e; }
+  .count { font-variant-numeric:tabular-nums; }
+  .count.err { color:#b3261e; }
+  noscript p { margin:0; }
   #result { min-height:1.5em; margin:0; }
   #result.ok { color:#1d7a3a; }
   #result.err { color:#b3261e; }
@@ -102,11 +106,13 @@
       </select>
     </label>
     <label><span>What’s wrong <span class="muted">(optional)</span></span>
-      <textarea id="details" name="details" maxlength="2000"></textarea>
+      <textarea id="details" name="details" maxlength="2000" aria-describedby="count"></textarea>
+      <span id="count" class="muted count" hidden></span>
     </label>
     <label><span>Your email, if you’d like a reply <span class="muted">(optional)</span></span>
       <input id="contact" name="contact" type="email" autocomplete="email" maxlength="200">
     </label>
+    <noscript><p class="muted">This form needs JavaScript. If it is turned off, email the link and what’s wrong to <a href="mailto:fbmore+hellogoodbye@gmail.com?subject=HelloGoodbye%20report">fbmore+hellogoodbye@gmail.com</a> instead.</p></noscript>
     <button type="submit" id="send">Send Report</button>
     <p id="result" role="status" aria-live="polite"></p>
   </form>
@@ -121,29 +127,90 @@
   const form = document.getElementById("report");
   const result = document.getElementById("result");
   const send = document.getElementById("send");
+  const count = document.getElementById("count");
+  const fields = Object.fromEntries(["url", "reason", "details", "contact"].map((id) => [id, document.getElementById(id)]));
+  const LIMIT = fields.details.maxLength;
+  const DRAFT = "hellogoodbye-report-draft";
+
+  // What is typed stays in this tab until the report is sent, so a reload or
+  // following a link on the page doesn't lose it. It never leaves the browser.
   const given = new URLSearchParams(location.search).get("url");
-  if (given) document.getElementById("url").value = given;
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT) || "{}");
+    // A draft about another link doesn't belong to this one.
+    if (!given || !draft.url || draft.url === given) {
+      for (const [name, field] of Object.entries(fields)) {
+        if (typeof draft[name] === "string") field.value = draft[name];
+      }
+    }
+  } catch {}
+  if (given) fields.url.value = given;
+
+  function saveDraft() {
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(new FormData(form)))); } catch {}
+  }
+
+  // The box stops at its limit without saying so (a long paste is cut short):
+  // show how much room is left near the end, and say when it's full.
+  function updateCount() {
+    const used = fields.details.value.length;
+    const full = used >= LIMIT;
+    count.hidden = used < LIMIT - 200;
+    count.classList.toggle("err", full);
+    count.textContent = full
+      ? `${LIMIT} of ${LIMIT} characters. Anything longer is cut off: for a longer report, email us at the address below.`
+      : `${used} of ${LIMIT} characters`;
+  }
+  updateCount();
+
+  form.addEventListener("input", (e) => {
+    e.target.removeAttribute("aria-invalid");
+    saveDraft();
+    updateCount();
+  });
+
+  function fail(field, message) {
+    result.className = "err";
+    result.textContent = message;
+    field.setAttribute("aria-invalid", "true");
+    field.focus();
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     result.className = "";
-    if (!/[0-9a-f]{64}/.test(data.url)) { result.className = "err"; result.textContent = "Paste the full link to the picture or file (it starts with https://img.hellogoodbyeapp.com/)."; return; }
-    if (!data.reason) { result.className = "err"; result.textContent = "Choose a reason."; return; }
+    for (const field of Object.values(fields)) field.removeAttribute("aria-invalid");
+    if (!/[0-9a-f]{64}/.test(data.url)) return fail(fields.url, "Paste the full link to the picture or file (it starts with https://img.hellogoodbyeapp.com/).");
+    if (!data.reason) return fail(fields.reason, "Choose a reason.");
+    // A mistyped address would mean no reply, without anyone knowing why.
+    if (data.contact.trim() && !fields.contact.checkValidity()) return fail(fields.contact, "That email address doesn’t look right. Correct it, or leave it empty.");
     send.disabled = true;
     result.textContent = "Sending…";
+    // Without a limit, a stalled connection would leave this on “Sending…” for good.
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 20000);
     try {
       const res = await fetch("https://img.hellogoodbyeapp.com/report", {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data),
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data), signal: stop.signal,
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "The report couldn’t be sent. Try again, or write to us.");
+      if (!res.ok) throw new Error(body.error || "The report couldn’t be sent. Try again, or email us at the address below; what you wrote is still here.");
       form.reset();
+      try { sessionStorage.removeItem(DRAFT); } catch {}
+      updateCount();
       result.className = "ok";
       result.textContent = "Thank you. We’ve received your report and will look at it.";
     } catch (err) {
       result.className = "err";
-      result.textContent = err.message === "Failed to fetch" ? "The report couldn’t be sent. Check your connection and try again." : err.message;
+      // A request that never got through is a TypeError, worded differently by
+      // each browser (“Failed to fetch”, “Load failed”…); ours timing out is an AbortError.
+      const unreachable = err instanceof TypeError || err.name === "AbortError";
+      result.textContent = unreachable
+        ? "The report couldn’t be sent. Check your connection and try again; what you wrote is still here. If it keeps failing, email us at the address below."
+        : err.message;
     } finally {
+      clearTimeout(timer);
       send.disabled = false;
     }
   });

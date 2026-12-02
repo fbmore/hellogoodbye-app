@@ -400,6 +400,8 @@
     dots.forEach((d, k) => k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
   }
   document.addEventListener('keydown', e => {
+    // Arrow keys aimed at a video (they seek it) or pressed with a modifier aren't for the slides.
+    if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('video, input, textarea, select'))) return;
     if (e.key === 'ArrowLeft') go(i - 1);
     if (e.key === 'ArrowRight') go(i + 1);
   });
