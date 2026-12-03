@@ -98,7 +98,10 @@
 
   <h2>Offline and the Outbox</h2>
   <details><summary>What happens if I’m offline?</summary>
-    <p>Every message is saved in the Outbox first. Email goes to Mail, which keeps it in its own Outbox and sends it when you reconnect. For texts and WhatsApp, tap <strong>Queue</strong>: when you’re back online HelloGoodbye shows a notification, and tapping it opens the Outbox so you can send in a tap.</p></details>
+    <p>Every message is saved in the Outbox first. A plain email goes to Mail, which keeps it in its own Outbox and sends it when you reconnect. For texts and WhatsApp, tap <strong>Queue</strong>: when you’re back online HelloGoodbye shows a notification, and tapping it opens the Outbox so you can send in a tap.</p>
+    <p>A message with pictures or files that go online (pictures in your emails, or pictures and big files sent as links) works differently, because those have to be online before the people you send to can see them. By default HelloGoodbye keeps the message in the Outbox while you’re offline, puts the pictures online once you’re back, and then hands the message over. If you turn on <strong>Settings → Sending → Send before pictures are online</strong> (the app asks the first time this happens), the message goes to Mail, Messages or WhatsApp straight away, even offline, and the pictures follow as soon as HelloGoodbye has a connection. If someone opens the message before then, its pictures appear once they’re online.</p></details>
+  <details><summary>I’m on Wi-Fi, but HelloGoodbye says I’m offline</summary>
+    <p>Being on Wi-Fi isn’t the same as being on the internet. If a hotel, café or airport Wi-Fi wants you to sign in first, HelloGoodbye says so: open Safari to see its sign-in page. If you’re joined to a printer’s or camera’s own Wi-Fi, which has no internet, it tells you that too. In both cases your messages stay in the Outbox until the internet is reachable.</p></details>
   <details><summary>I don’t get the “back online” notification</summary>
     <p>Check Settings → Notifications → HelloGoodbye is allowed. If HelloGoodbye isn’t open, iOS decides when to wake it, so the notice can take a little while — opening the app always checks straight away.</p></details>
   <details><summary>Where do sent messages go? Are they removed after 30 days?</summary>
