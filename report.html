@@ -65,6 +65,7 @@
     padding:11px 14px; min-height:44px; width:100%; box-shadow:inset 0 0 0 1px rgba(17,20,24,.08);
     transition-property:box-shadow; transition-duration:150ms; transition-timing-function:ease-out; }
   textarea { min-height:120px; resize:vertical; }
+  form[aria-busy="true"] :is(input, select, textarea) { opacity:.6; transition:opacity .15s; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--accent); }
   button { font:inherit; font-size:17px; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:999px;
     min-height:44px; padding:0 24px; justify-self:start; cursor:pointer;
@@ -176,6 +177,14 @@
     field.focus();
   }
 
+  function lock(on) {
+    send.disabled = on;
+    form.setAttribute("aria-busy", on);
+    for (const field of Object.values(fields)) {
+      if (field.tagName === "SELECT") field.disabled = on; else field.readOnly = on;
+    }
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -185,7 +194,8 @@
     if (!data.reason) return fail(fields.reason, "Choose a reason.");
     // A mistyped address would mean no reply, without anyone knowing why.
     if (data.contact.trim() && !fields.contact.checkValidity()) return fail(fields.contact, "That email address doesn’t look right. Correct it, or leave it empty.");
-    send.disabled = true;
+    // Typing while it sends would be wiped when the sent report clears the form.
+    lock(true);
     result.textContent = "Sending…";
     // Without a limit, a stalled connection would leave this on “Sending…” for good.
     const stop = new AbortController();
@@ -211,7 +221,7 @@
         : err.message;
     } finally {
       clearTimeout(timer);
-      send.disabled = false;
+      lock(false);
     }
   });
 </script>
